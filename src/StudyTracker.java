@@ -100,11 +100,13 @@ public class StudyTracker {
         // Chose to use two ArrayLists with the same indexes to keep track of each course and its accumulated study time.
         ArrayList<String> courseNames = new ArrayList<>();
         ArrayList<Integer> courseMinutes = new ArrayList<>();
+        int totalStudyMinutes = 0;
 
         for (StudySession session : studySessionList){
             LocalDate sessionDate = session.getDate();
             if(!sessionDate.isBefore(earliestDateFromToday)) {
                 int courseIndex = courseNames.indexOf(session.getCourse());
+                totalStudyMinutes += session.getMinutes();
                 /* Put this conditional here to prevent any duplicate entries of the same course from showing up in the weekly summary,
                 since I want it to be a running total. */
                 if(courseIndex == -1) {
@@ -119,7 +121,8 @@ public class StudyTracker {
         }
 
         for (int i = 0; i < courseNames.size(); i++) {
-            IO.println(courseNames.get(i) + ": " + courseMinutes.get(i) + " minutes");
+            double percentageForEveryCourse = (courseMinutes.get(i) / (double) totalStudyMinutes) * 100;
+            IO.println(courseNames.get(i) + ": " + courseMinutes.get(i) + " minutes (" + String.format("%.2f", percentageForEveryCourse) + "%)" );
         }
     }
 }
