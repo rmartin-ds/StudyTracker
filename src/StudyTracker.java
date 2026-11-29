@@ -1,14 +1,22 @@
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.io.PrintWriter;
+import java.io.BufferedReader;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
+import java.io.PrintWriter;
 
 public class StudyTracker {
     public static void main(String[] args) {
         IO.println("Welcome to Study Tracker!\n");
-        IO.println("This is a place where you can:");
+
+        // Automatically loads the user's history to remind the user what studyTracker has kept on file, if it exists.
         ArrayList<StudySession> studySessionsList = new ArrayList<>();
+        try{
+            loadSession(studySessionsList);
+        } catch (IOException e) {
+            IO.println("No file found.");
+        }
 
         while(true) {
             IO.println("1) Add a study session\n2) View study totals over the past 7 days\n3) Exit the program");
@@ -65,6 +73,22 @@ public class StudyTracker {
             sessionWriter.print(session.getCourse() + ",");
             sessionWriter.print(session.getDate().toString() + ",");
             sessionWriter.println(session.getMinutes());
+        }
+    }
+
+    // Made this helper to keep the reading logic separate from the writing logic with both being outside of main
+    private static void loadSession(ArrayList<StudySession> studySessionList) throws IOException {
+        try(BufferedReader sessionReader = new BufferedReader(new FileReader("sessions.txt"))) {
+            String line = sessionReader.readLine();
+            while(line != null) {
+                String[] elementOfList = line.split(",");
+                String name = elementOfList[0];
+                LocalDate date = LocalDate.parse(elementOfList[1]);
+                int minutes = Integer.parseInt(elementOfList[2]);
+                StudySession brandNewStudySession = new StudySession(name, date, minutes);
+                studySessionList.add(brandNewStudySession);
+                line = sessionReader.readLine();
+            }
         }
     }
 }
