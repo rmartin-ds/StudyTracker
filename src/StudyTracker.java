@@ -10,7 +10,7 @@ public class StudyTracker {
     public static void main(String[] args) {
         IO.println("Welcome to Study Tracker!\n");
 
-        // Automatically loads the user's history to remind the user what studyTracker has kept on file, if it exists.
+        // Automatically loads the user's saved study history so it can be accessed throughout the program.
         ArrayList<StudySession> studySessionsList = new ArrayList<>();
         try{
             loadSession(studySessionsList);
@@ -57,7 +57,7 @@ public class StudyTracker {
                 }
 
             } else if(choice.equals("2")) {
-                IO.println("You picked number 2\n");
+                lastSevenDaysTotals(studySessionsList);
             } else if(choice.equals("3")) {
                 IO.println("Exiting the program...");
                 break;
@@ -89,6 +89,37 @@ public class StudyTracker {
                 studySessionList.add(brandNewStudySession);
                 line = sessionReader.readLine();
             }
+        }
+    }
+
+    private static void lastSevenDaysTotals(ArrayList<StudySession> studySessionList) {
+        LocalDate todaysDate = LocalDate.now();
+        // Made sure to subtract six days instead of seven to account for today being part of the week.
+        LocalDate earliestDateFromToday = todaysDate.minusDays(6);
+
+        // Chose to use two ArrayLists with the same indexes to keep track of each course and its accumulated study time.
+        ArrayList<String> courseNames = new ArrayList<>();
+        ArrayList<Integer> courseMinutes = new ArrayList<>();
+
+        for (StudySession session : studySessionList){
+            LocalDate sessionDate = session.getDate();
+            if(!sessionDate.isBefore(earliestDateFromToday)) {
+                int courseIndex = courseNames.indexOf(session.getCourse());
+                /* Put this conditional here to prevent any duplicate entries of the same course from showing up in the weekly summary,
+                since I want it to be a running total. */
+                if(courseIndex == -1) {
+                    courseNames.add(session.getCourse());
+                    courseMinutes.add(session.getMinutes());
+                } else {
+                    int currentTotal = courseMinutes.get(courseIndex);
+                    int newTotal = currentTotal + session.getMinutes();
+                    courseMinutes.set(courseIndex, newTotal);
+                }
+            }
+        }
+
+        for (int i = 0; i < courseNames.size(); i++) {
+            IO.println(courseNames.get(i) + ": " + courseMinutes.get(i) + " minutes");
         }
     }
 }
