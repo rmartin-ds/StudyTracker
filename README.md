@@ -71,6 +71,10 @@ MA 166: 90 minutes (78.26%)
 - [x] Show percentage of study time spent on each course.
 - [ ] Compare weekly totals with study goals and previous weeks.
 
+## Demo
+
+[StudyTracker video walkthrough](https://drive.google.com/file/d/13GSa0COyvXJJLnS6EmcG6oXLgN-qtuAM/view?usp=sharing)
+
 ## Author
 
 Richie Martin, [Github](https://github.com/rmartin-ds)
